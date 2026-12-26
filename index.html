@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zuschnitt-Optimierer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap">
+      <h1>Zuschnitt-Optimierer</h1>
+      <p class="tagline">Plane, wie du Holz zersägst – mit möglichst wenig Abfall.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Einstieg für Anfänger -->
+    <details class="intro" id="intro" open>
+      <summary>Neu hier? So funktioniert es (1 Minute)</summary>
+      <ol class="steps">
+        <li><strong>Materialliste ausfüllen.</strong> Bezeichnung, Anzahl, Länge, Breite und Richtung der Teile, die du brauchst.</li>
+        <li><strong>Platte prüfen.</strong> Stimmt die Größe der Platte, aus der gesägt wird? Das stellst du nur einmal ein.</li>
+        <li><strong>„Zuschnitt berechnen“ klicken.</strong> Du bekommst ein A4-Blatt mit Zeichnung und Schnittfolge zum Ausdrucken.</li>
+      </ol>
+      <p class="hint">Alle Maße in <strong>Millimetern</strong> (mm). 1&nbsp;cm = 10&nbsp;mm, 1&nbsp;m = 1000&nbsp;mm. Unsicher bei einem Begriff? Fahre über das <span class="info-dot">?</span> oder schau ins <a href="#glossar">Glossar</a> unten.</p>
+      <p><button type="button" class="btn" data-action="example">Beispiel laden und ansehen</button></p>
+    </details>
+
+    <!-- Modus-Auswahl -->
+    <div class="mode-switch" role="tablist" aria-label="Art des Zuschnitts">
+      <button type="button" role="tab" class="mode-btn" data-mode="platten" aria-selected="true">
+        <span class="mode-icon" aria-hidden="true">▭</span>
+        <span><strong>Platten</strong><small>Spanplatte, MDF, Multiplex, OSB, Leimholz …</small></span>
+      </button>
+      <button type="button" role="tab" class="mode-btn" data-mode="leisten" aria-selected="false">
+        <span class="mode-icon" aria-hidden="true">━</span>
+        <span><strong>Leisten &amp; Balken</strong><small>Latten, Kantholz, Dielen – nur die Länge zählt</small></span>
+      </button>
+    </div>
+
+    <form id="form" autocomplete="off" novalidate>
+      <!-- 1. Materialliste -->
+      <section class="card">
+        <h2><span class="num">1</span> Materialliste – welche Teile brauchst du?</h2>
+        <p class="explain" data-show="platten">Einfach Zeile für Zeile eintippen, immer das <strong>fertige Maß in mm</strong>. Die Bezeichnung darf auch leer bleiben. Mit <kbd>Enter</kbd> springst du ins nächste Feld, neue Zeilen kommen von selbst.</p>
+        <p class="explain" data-show="leisten">Jedes Stück mit <strong>fertiger Länge</strong>. Mit <kbd>Enter</kbd> springst du ins nächste Feld, neue Zeilen kommen von selbst.</p>
+        <div class="table-wrap"><table class="grid" id="parts-table"></table></div>
+        <div class="row-actions"><span class="sum" id="parts-sum"></span></div>
+      </section>
+
+      <!-- 2. Platte & Säge: einmal einstellen, danach zugeklappt -->
+      <details class="card setup" id="setup">
+        <summary><span class="num">2</span><span><strong><span data-show="platten">Platte</span><span data-show="leisten">Leiste</span> &amp; Säge</strong>
+          <small id="setup-summary"></small></span><span class="setup-edit">ändern</span></summary>
+        <p class="explain" data-show="platten">Die großen Platten, aus denen du die Teile heraussägst. <strong>Größen unterscheiden sich je nach Händler</strong> – am besten auf dem Preisschild nachsehen oder nachmessen.</p>
+        <p class="explain" data-show="leisten">Die langen Stangen (Leisten, Latten, Kanthölzer), aus denen du die Stücke absägst. Gleiche Querschnitte gehören zusammen – für unterschiedliche Leistenstärken bitte getrennt rechnen.</p>
+        <div class="table-wrap"><table class="grid" id="stock-table"></table></div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-ghost" data-action="add-stock">+ Material hinzufügen</button>
+          <span class="presets" id="stock-presets"></span>
+        </div>
+        <h3>Säge</h3>
+        <div class="settings">
+          <label class="field">
+            <span class="label">Schnittbreite (mm)
+              <span class="info-dot" tabindex="0" data-tip="So viel Material verschwindet bei jedem Schnitt als Sägemehl – ungefähr die Dicke des Sägeblatts. Handkreissäge/Tischkreissäge meist 2–3,5 mm, Plattensäge im Baumarkt eher 3–4,5 mm. Im Zweifel lieber etwas mehr eintragen.">?</span>
+            </span>
+            <input type="text" id="kerf" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span class="label" data-show="platten">Rand abziehen (mm)
+              <span class="info-dot" tabindex="0" data-tip="„Besäumen“: Die Kanten einer Platte sind oft beschädigt oder nicht ganz gerade. Mit diesem Wert wird ringsum ein Streifen nicht verplant. Saubere neue Platten: 0. Angeschlagene Kanten: 5–10 mm.">?</span>
+            </span>
+            <span class="label" data-show="leisten">Enden abziehen (mm)
+              <span class="info-dot" tabindex="0" data-tip="Die Enden von Leisten sind oft rissig, schief oder verschmutzt. Dieser Wert wird an JEDEM Ende nicht verplant. Typisch 0–20 mm.">?</span>
+            </span>
+            <input type="text" id="trim" inputmode="decimal">
+          </label>
+          <label class="field" data-show="platten">
+            <span class="label">Gründlichkeit
+              <span class="info-dot" tabindex="0" data-tip="Wie lange die App nach einer noch besseren Anordnung sucht. „Gründlich“ lohnt sich bei vielen Teilen.">?</span>
+            </span>
+            <select id="effort">
+              <option value="300">Schnell</option>
+              <option value="1200">Normal</option>
+              <option value="4000">Gründlich</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <div class="main-actions">
+        <button type="submit" class="btn btn-primary btn-big" id="run-btn">Zuschnitt berechnen</button>
+        <button type="button" class="btn btn-ghost" data-action="example">Beispiel laden</button>
+        <button type="button" class="btn btn-ghost" data-action="save">Projekt speichern</button>
+        <label class="btn btn-ghost file-btn">Projekt öffnen<input type="file" id="load-file" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn btn-ghost btn-danger" data-action="clear">Alles leeren</button>
+      </div>
+      <div id="errors" class="errors" role="alert" hidden></div>
+    </form>
+
+    <section id="results" class="results" aria-live="polite" hidden></section>
+
+    <!-- Glossar -->
+    <section class="card glossar" id="glossar">
+      <h2>Glossar – die wichtigsten Begriffe</h2>
+      <dl>
+        <dt>Rohplatte / Rohmaterial</dt>
+        <dd>Das unbearbeitete Material, wie du es kaufst – z.&nbsp;B. eine ganze Spanplatte oder eine 2,40&nbsp;m lange Leiste.</dd>
+        <dt>Zuschnitt</dt>
+        <dd>Das Zersägen des Rohmaterials in die Teile, die du brauchst. Viele Baumärkte bieten das als Service an – nimm dann einfach den ausgedruckten Schnittplan mit.</dd>
+        <dt>Schnittbreite (Schnittfuge)</dt>
+        <dd>Das Sägeblatt hat eine Dicke. Bei jedem Schnitt wird ein Streifen in dieser Breite zu Sägemehl. Zwei Teile von je 500&nbsp;mm brauchen daher nicht 1000&nbsp;mm, sondern 1000&nbsp;mm + eine Schnittbreite.</dd>
+        <dt>Verschnitt</dt>
+        <dd>Alles, was vom Rohmaterial übrig bleibt und kein Teil wird: Sägemehl und Reststücke. Ziel der Optimierung ist, den Verschnitt klein zu halten.</dd>
+        <dt>Reststück</dt>
+        <dd>Ein übrig gebliebenes Stück, das groß genug ist, um es später noch zu verwenden. Die App zeigt die größten Reststücke an.</dd>
+        <dt>Maserung und Richtung</dt>
+        <dd>Die Maserung sind die sichtbaren Holzlinien. Sie laufen meist entlang der langen Plattenseite. <strong>längs ↔</strong> heißt: Die Länge deines Teils läuft mit der Maserung (üblich bei Fronten, Seiten und Böden aus Echtholz, Leimholz, Multiplex oder Furnier). <strong>quer ↕</strong> heißt: Die Länge läuft quer dazu. <strong>egal</strong> passt bei Spanplatte, MDF und einfarbigen Platten – dann darf die App drehen und spart oft Material.</dd>
+        <dt>Länge / Breite</dt>
+        <dd>Bei der Platte ist die <strong>Länge</strong> die Seite, entlang der die Maserung läuft (meist die lange Seite). In der Zeichnung ist das immer die waagerechte Richtung.</dd>
+        <dt>Senkrecht / waagerecht sägen</dt>
+        <dd>Gemeint ist die Richtung in der Zeichnung auf dem A4-Blatt: senkrecht = von oben nach unten, waagerecht = von links nach rechts.</dd>
+        <dt>Durchgehender Schnitt</dt>
+        <dd>Jeder Schnitt im Plan geht immer komplett von einer Kante des Stücks zur gegenüberliegenden. So lässt sich der Plan mit jeder Kreissäge umsetzen – man muss nie mitten im Material anhalten.</dd>
+        <dt>Besäumen</dt>
+        <dd>Eine unsaubere oder beschädigte Kante gerade abschneiden. Dafür gibt es die Einstellung „Rand abziehen“.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Tipp: Miss vor dem Sägen immer nach („zweimal messen, einmal sägen“) und rechne bei wichtigen Teilen ein kleines Reservestück ein.</p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="js/packer2d.js"></script>
+  <script src="js/packer1d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
