@@ -5,7 +5,13 @@ Sie läuft komplett im Browser, braucht keine Installation und kein Internet.
 
 ## Starten
 
-**Einfach `index.html` doppelklicken.** Die App öffnet sich im Browser (Chrome, Edge, Firefox …).
+**Im Internet:** https://bonsai1977.github.io/Zuschnittsoptimierer/
+
+**Auf dem Handy installieren:** den Link in Chrome öffnen und im Menü „App installieren“ bzw. „Zum Startbildschirm
+hinzufügen“ → „Installieren“ wählen. Auf dem iPhone in Safari „Teilen“ → „Zum Home-Bildschirm“. Danach läuft die App
+auch ohne Empfang.
+
+**Ohne Internet am PC:** Einfach `index.html` doppelklicken. Die App öffnet sich im Browser (Chrome, Edge, Firefox …).
 
 Alternativ (für die Entwicklung) mit Node.js einen kleinen lokalen Server starten:
 
@@ -56,6 +62,9 @@ js/packer2d.js      Rechenkern Plattenzuschnitt
 js/packer1d.js      Rechenkern Längenzuschnitt
 js/app.js           Bedienung: Eingaben, Prüfen, Zeichnen der Ergebnisse
 test/test.js        Selbsttests der Rechenkerne  (node test/test.js)
+manifest.webmanifest  Name, Symbol und Startverhalten der installierten App
+sw.js               Offline-Funktion; VERSION bei jeder Änderung anpassen (der Selbsttest nennt den Wert)
+icons/              App-Symbole (Vorlage: icon.svg)
 tools/serve.js      Mini-Webserver für die Entwicklung
 ```
 

@@ -826,4 +826,9 @@
   }
 
   init();
+
+  // Offline-Funktion; beim Öffnen per Doppelklick (file://) gibt es sie nicht und sie wird dort nicht gebraucht
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

@@ -232,5 +232,23 @@ test('Mehrere Stangenlängen, zufällig (200 Durchläufe)', () => {
   }
 });
 
+console.log('\nInstallierbare App');
+
+test('Offline-Funktion: Dateien vorhanden und VERSION aktuell', () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assets = [...sw.match(/ASSETS = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const [, f] of html.matchAll(/(?:src|href)="((?:css|js|icons)\/[^"]+)"/g)) assert(assets.includes(f), f + ' fehlt in der Liste ASSETS in sw.js');
+  const hash = require('crypto').createHash('sha256');
+  for (const f of assets) {
+    const data = fs.readFileSync(path.join(root, f));
+    hash.update(f).update(f.endsWith('.png') ? data : data.toString('utf8').replace(/\r\n/g, '\n'));
+  }
+  const soll = hash.digest('hex').slice(0, 12);
+  assert.strictEqual(sw.match(/VERSION = '([^']*)'/)[1], soll, `App wurde geändert: in sw.js VERSION = '${soll}' eintragen`);
+});
+
 console.log(failed ? `\n${failed} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden.');
 process.exit(failed ? 1 : 0);
